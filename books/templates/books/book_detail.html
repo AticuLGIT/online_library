@@ -1,0 +1,68 @@
+{% extends 'books/base.html' %}
+{% block content %}
+<div class="row mb-4">
+    <div class="col-md-4">
+        <img src="{{ book.cover.url }}" class="img-fluid rounded shadow-sm" alt="Cover of {{ book.title }}">
+    </div>
+    <div class="col-md-8">
+        <h2>{{ book.title }}</h2>
+        <p><strong>Author:</strong> {{ book.author }}</p>
+        <p><strong>Category:</strong> {{ book.category.name }}</p>
+        <p>{{ book.description }}</p>
+
+        <p><strong>Average Rating:</strong>
+            {% if book.average_rating %}
+                {{ book.average_rating }} / 5.0
+            {% else %}
+                No ratings yet
+            {% endif %}
+        </p>
+
+        {% if user.is_authenticated %}
+            {% if not has_reviewed %}
+                <a href="{% url 'add_review' book.pk %}" class="btn btn-success">Add Review</a>
+            {% else %}
+                <p class="text-muted">You’ve already reviewed this book. You can edit your review below.</p>
+            {% endif %}
+        {% endif %}
+
+        {% if user.is_staff %}
+            <a href="{% url 'edit_book' book.pk %}" class="btn btn-outline-primary me-2">Edit Book</a>
+            <a href="{% url 'delete_book' book.pk %}" class="btn btn-outline-danger">Delete Book</a>
+        {% endif %}
+    </div>
+</div>
+
+<hr>
+<h3>Reviews</h3>
+{% for review in reviews %}
+<div class="card mb-3">
+    <div class="card-body">
+        <h5 class="card-title">{{ review.user.username }}</h5>
+        <h6 class="card-subtitle mb-2 text-muted">
+            {{ review.created_at|date:"Y-m-d H:i" }}
+            {% if review.updated_at > review.created_at %}
+                <span class="text-muted">(edited)</span>
+            {% endif %}
+        </h6>
+        <p class="card-text">{{ review.comment }}</p>
+        <p class="card-text">
+            <strong>Rating:</strong>
+            {% for i in "12345" %}
+                {% if forloop.counter <= review.rating %}
+                    <span class="text-warning" aria-label="star">&#9733;</span>
+                {% else %}
+                    <span class="text-secondary" aria-label="star">&#9734;</span>
+                {% endif %}
+            {% endfor %}
+        </p>
+        {% if review.user == user %}
+            <a href="{% url 'edit_review' review.pk %}" class="btn btn-sm btn-outline-secondary">Edit</a>
+            <a href="{% url 'delete_review' review.pk %}" class="btn btn-sm btn-outline-danger ms-2">Delete</a>
+        {% endif %}
+    </div>
+</div>
+{% empty %}
+<p>No reviews yet.</p>
+{% endfor %}
+{% endblock %}
